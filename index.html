@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlock System</title>
+<style>
+/* Reset y estilos base */
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Pantallas */
+.screen { display: none; width: 100%; max-width: 500px; }
+.active { display: block; }
+
+/* Botones */
+button {
+    padding: 15px 35px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #00bfff, #1e90ff);
+    color: white;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #00bfff;
+}
+button:disabled {
+    background: #444;
+    cursor: not-allowed;
+}
+
+/* Barra de progreso */
+.progress-bar {
+    width: 100%;
+    background: #222;
+    border-radius: 25px;
+    height: 25px;
+    margin: 20px 0;
+    overflow: hidden;
+    box-shadow: 0 0 10px #000 inset;
+}
+.progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ff7f, #00bfff);
+    border-radius: 25px;
+    transition: width 1s linear;
+}
+
+/* Caja de KEY */
+.key-box {
+    font-size: 28px;
+    background: #111;
+    padding: 15px 25px;
+    border-radius: 12px;
+    margin: 20px 0;
+    letter-spacing: 2px;
+    user-select: all; /* permite copiar */
+    box-shadow: 0 0 15px #00bfff;
+}
+
+/* Animaciones de entrada */
+@keyframes fadeInUp {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+.screen.active {
+    animation: fadeInUp 0.8s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<!-- Pantalla de tarea bloqueada -->
+<div id="taskScreen" class="screen active">
+    <h1>Completa la tarea para desbloquear</h1>
+    <button id="startTaskBtn">Iniciar tarea</button>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <p id="timerText"></p>
+</div>
+
+<!-- Pantalla desbloqueada -->
+<div id="unlockScreen" class="screen">
+    <h1>¡Sistema Desbloqueado! ✅</h1>
+    <p>Tu KEY para Visual Studio:</p>
+    <div class="key-box" id="keyValue">by_5657A</div>
+    <button onclick="copyKey()">Copiar KEY</button>
+    <p id="copyMsg" style="color:#0f0; margin-top:10px;"></p>
+</div>
+
+<script>
+// Variables
+const startBtn = document.getElementById("startTaskBtn");
+const progressBar = document.getElementById("progress");
+const timerText = document.getElementById("timerText");
+const taskScreen = document.getElementById("taskScreen");
+const unlockScreen = document.getElementById("unlockScreen");
+const keyValue = document.getElementById("keyValue");
+const copyMsg = document.getElementById("copyMsg");
+
+// Función copiar KEY
+function copyKey() {
+    navigator.clipboard.writeText(keyValue.textContent).then(() => {
+        copyMsg.textContent = "KEY copiada al portapapeles ✅";
+        setTimeout(()=>{copyMsg.textContent = "";}, 3000);
+    });
+}
+
+// Evento botón iniciar tarea
+startBtn.addEventListener("click", () => {
+    startBtn.disabled = true; 
+    let duration = 30; // segundos
+    let elapsed = 0;
+
+    const interval = setInterval(() => {
+        elapsed++;
+        let percent = (elapsed / duration) * 100;
+        progressBar.style.width = percent + "%";
+        timerText.textContent = `Tiempo restante: ${duration - elapsed}s`;
+
+        if(elapsed >= duration){
+            clearInterval(interval);
+            taskScreen.classList.remove("active");
+            unlockScreen.classList.add("active");
+        }
+    }, 1000);
+});
+
+// Bloquear cierre accidental
+window.onbeforeunload = function() {
+    return "¡La tarea no ha terminado! ¿Seguro que quieres salir?";
+};
+</script>
+
+</body>
+</html>
